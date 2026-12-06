@@ -7,6 +7,7 @@
    cache locally instead of downloading again. The old cache is only deleted once
    the fill is complete, so sounds and photos keep working offline the whole time. */
 const VERSION = '1e95d971991e';
+let KILLED = false;
 const CACHE = 'yalla-trial-' + VERSION;
 const PRECACHE = [
   "./assets/Animals-eHsqYKdn.js",
@@ -953,6 +954,7 @@ const fillRest = () => {
   if (FILLING) return FILLING;
   FILLING = caches.open(CACHE).then(async (cache) => {
     for (let round = 0; round < 4; round++) {
+      if (KILLED) return false;
       const miss = await missingUrls(cache);
       if (!miss.length) { DONE = true; break; }
       for (let i = 0; i < miss.length; i += 6) {
@@ -989,6 +991,15 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+  if (event.data === 'kill') {
+    KILLED = true; ARMED = false;
+    event.waitUntil((async () => {
+      const ks = await caches.keys();
+      await Promise.all(ks.filter((k) => k.startsWith('yalla-trial-')).map((k) => caches.delete(k)));
+      await self.registration.unregister();
+    })());
+    return;
+  }
   if (event.data === 'fill') { ARMED = true; event.waitUntil(fillRest()); }
   if (event.data === 'status' && event.ports && event.ports[0]) {
     event.waitUntil(caches.open(CACHE).then(missingUrls).then((m) => event.ports[0].postMessage({ total: PRECACHE.length, missing: m.length })).catch(() => event.ports[0].postMessage(null)));

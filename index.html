@@ -28,10 +28,16 @@
   <style>#trial-badge{position:fixed;top:6px;left:6px;z-index:99999;background:#f59e0b;color:#1f2937;font:700 12px/1.4 system-ui,sans-serif;padding:5px 10px;border-radius:999px;opacity:.92;pointer-events:none}</style>
 <script>
 (function(){
+  function purge(){
+    try{if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('yalla-trial-')===0){caches.delete(k)}})})}}catch(e){}
+  }
   function closeApp(){
     try{localStorage.removeItem('yg_kt')}catch(e){}
-    try{if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('yalla-trial-')===0){caches.delete(k)}})})}}catch(e){}
-    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if((r.scope||'').indexOf('/yalla-trial/')!==-1){r.unregister()}})})}}catch(e){}
+    try{if(navigator.serviceWorker){
+      if(navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage('kill')}
+      if(navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if((r.scope||'').indexOf('/yalla-trial/')!==-1){if(r.active){try{r.active.postMessage('kill')}catch(e){}} r.unregister()}})})}
+    }}catch(e){}
+    purge(); setTimeout(purge, 2000); setTimeout(purge, 6000);
     document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#fff;color:#111;font-family:system-ui,sans-serif"><div style="font-size:28px;font-weight:800;margin-bottom:12px">\u0627\u0646\u062a\u0647\u062a \u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a\u0629</div><div style="font-size:16px;color:#555">\u0634\u0643\u0631\u064b\u0627 \u0644\u062a\u062c\u0631\u0628\u062a\u0643\u0645 \u0627\u0644\u0644\u0639\u0628\u0629.</div></div>';
   }
   fetch('./alive.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
