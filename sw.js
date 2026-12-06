@@ -6,7 +6,7 @@
    and files that did not change between versions copy across from the previous
    cache locally instead of downloading again. The old cache is only deleted once
    the fill is complete, so sounds and photos keep working offline the whole time. */
-const VERSION = 'rak20261206e';
+const VERSION = 'rak20261206g';
 let KILLED = false;
 const CACHE = 'yalla-trial-' + VERSION;
 const PRECACHE = [
